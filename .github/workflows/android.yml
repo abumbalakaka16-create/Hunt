@@ -52,12 +52,12 @@ jobs:
           EOF
 
       - name: Import project
-        run: godot --headless --editor --path . --quit
+        run: $HOME/godot/Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
 
       - name: Export debug APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/Hunt.apk
+          $HOME/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/Hunt.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
