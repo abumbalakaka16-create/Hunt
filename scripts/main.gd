@@ -10,7 +10,8 @@ var ghost: RoamingGhost
 var network_peer: ENetMultiplayerPeer
 var status_label: Label
 var evidence_label: Label
-var evidence_count := 0\nvar mobile_controls := false
+var evidence_count := 0
+var mobile_controls := false
 
 func _ready() -> void:
 	_build_world()
@@ -102,6 +103,7 @@ func _build_ui() -> void:
 	crosshair.position = Vector2(-8,-16)
 	crosshair.add_theme_font_size_override("font_size",24)
 	layer.add_child(crosshair)
+	_build_mobile_controls(layer)
 
 func _build_mobile_controls(layer: CanvasLayer) -> void:
 	mobile_controls = true
