@@ -10,7 +10,7 @@ var ghost: RoamingGhost
 var network_peer: ENetMultiplayerPeer
 var status_label: Label
 var evidence_label: Label
-var evidence_count := 0
+var evidence_count := 0\nvar mobile_controls := false
 
 func _ready() -> void:
 	_build_world()
@@ -19,7 +19,7 @@ func _ready() -> void:
 	_spawn_ghost()
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
-	status_label.text = "Search for anomalies. E: investigate | F1: host | F2: join localhost"
+	status_label.text = "Search for anomalies. Use touch controls or keyboard. Host / Join to play online."
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("host_game"):
@@ -102,6 +102,49 @@ func _build_ui() -> void:
 	crosshair.position = Vector2(-8,-16)
 	crosshair.add_theme_font_size_override("font_size",24)
 	layer.add_child(crosshair)
+
+func _build_mobile_controls(layer: CanvasLayer) -> void:
+	mobile_controls = true
+	_add_touch_button(layer, "◀", "move_left", Vector2(24, -112), false)
+	_add_touch_button(layer, "▶", "move_right", Vector2(190, -112), false)
+	_add_touch_button(layer, "▲", "move_forward", Vector2(107, -196), false)
+	_add_touch_button(layer, "▼", "move_back", Vector2(107, -28), false)
+	_add_touch_button(layer, "RUN", "sprint", Vector2(-188, -190), true)
+	_add_touch_button(layer, "INVESTIGATE", "interact", Vector2(-210, -94), true)
+	_add_ui_action_button(layer, "HOST", Vector2(-188, -292), Callable(self, "host_game"))
+	_add_ui_action_button(layer, "JOIN", Vector2(-94, -292), Callable(self, "_join_default"))
+
+func _add_touch_button(layer: CanvasLayer, caption: String, action: String, offset: Vector2, right_side: bool) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(76, 76) if caption.length() <= 2 else Vector2(112, 62)
+	button.add_theme_font_size_override("font_size", 15)
+	button.modulate = Color(1, 1, 1, 0.78)
+	if right_side:
+		button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	else:
+		button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	button.position = offset
+	layer.add_child(button)
+	button.button_down.connect(func(): Input.action_press(action))
+	button.button_up.connect(func(): Input.action_release(action))
+	button.tree_exiting.connect(func(): Input.action_release(action))
+
+func _add_ui_action_button(layer: CanvasLayer, caption: String, offset: Vector2, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(84, 46)
+	button.add_theme_font_size_override("font_size", 14)
+	button.modulate = Color(1, 1, 1, 0.82)
+	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.position = offset
+	layer.add_child(button)
+	button.pressed.connect(callback)
+
+func _join_default() -> void:
+	join_game("127.0.0.1")
 
 func _spawn_player() -> void:
 	player = PLAYER_SCRIPT.new()
