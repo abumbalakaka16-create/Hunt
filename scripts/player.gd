@@ -4,10 +4,12 @@ class_name HuntPlayer
 @export var walk_speed := 4.2
 @export var sprint_speed := 6.5
 @export var mouse_sensitivity := 0.002
+@export var touch_sensitivity := 0.004
 @export var gravity := 18.0
 
 var pitch := 0.0
 var camera: Camera3D
+var look_finger := -1
 
 func _ready() -> void:
 	var body_shape := CapsuleShape3D.new()
@@ -31,13 +33,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		pitch = clampf(pitch - event.relative.y * mouse_sensitivity, -1.45, 1.45)
-		camera.rotation.x = pitch
+		_rotate_look(event.relative, mouse_sensitivity)
+	elif event is InputEventScreenTouch:
+		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.42:
+			look_finger = event.index
+		elif not event.pressed and event.index == look_finger:
+			look_finger = -1
+	elif event is InputEventScreenDrag and event.index == look_finger:
+		_rotate_look(event.relative, touch_sensitivity)
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _rotate_look(relative: Vector2, sensitivity: float) -> void:
+	rotate_y(-relative.x * sensitivity)
+	pitch = clampf(pitch - relative.y * sensitivity, -1.45, 1.45)
+	camera.rotation.x = pitch
 
 func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority():
