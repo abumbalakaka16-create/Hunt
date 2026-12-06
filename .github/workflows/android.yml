@@ -58,6 +58,9 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p build
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore" \
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey" \
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android" \
           $HOME/godot/Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/Hunt.apk
 
       - name: Upload APK
